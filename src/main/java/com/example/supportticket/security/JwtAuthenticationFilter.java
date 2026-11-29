@@ -2,6 +2,7 @@ package com.example.supportticket.security;
 
 import jakarta.servlet.*;
 import jakarta.servlet.http.*;
+import org.slf4j.MDC;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -13,6 +14,7 @@ import java.io.IOException;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
+    private static final String MDC_USER_KEY = "username";
     private final JwtService jwt;
     private final CustomUserDetailsService users;
 
@@ -37,10 +39,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     var auth = new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities());
                     auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(auth);
+                    // Store authenticated username in MDC for all downstream logs
+                    MDC.put(MDC_USER_KEY, username);
                 }
             }
         } catch (Exception ignored) {
         }
-        chain.doFilter(request, response);
+        try {
+            chain.doFilter(request, response);
+        } finally {
+            // Always clean up before Tomcat returns this thread to the pool
+            MDC.remove(MDC_USER_KEY);
+        }
     }
 }

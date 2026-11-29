@@ -58,7 +58,8 @@ public class SecurityConfig {
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http.csrf(c -> c.disable()).cors(c -> {
                 }).sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .authorizeHttpRequests(a -> a.requestMatchers("/api/auth/**", "/actuator/health").permitAll()
+                .authorizeHttpRequests(a -> a.requestMatchers("/api/auth/**", "/actuator/health","/actuator/health/**","/actuator/prometheus").permitAll()
+                        .requestMatchers("/actuator/info","/actuator/metrics","/actuator/metrics/**").permitAll()
                         .requestMatchers(HttpMethod.DELETE, "/api/tickets/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/tickets/**").hasAnyRole("SUPPORT", "ADMIN", "USER")
                         .requestMatchers(HttpMethod.PUT, "/api/tickets/**").hasAnyRole("SUPPORT", "ADMIN")

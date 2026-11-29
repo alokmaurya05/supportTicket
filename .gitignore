@@ -7,7 +7,11 @@ target/
 terraform.tfstate.backup
 terraform.tfstate.
 terraform/terraform.tfstate
+terraform/modules/ec2_instance/terraform.tfstate
+terraform/modules/ecr_repository/terraform.tfstate
+terraform/modules/rds_mysql/terraform.tfstate
+terraform/modules/s3_bucket/terraform.tfstate
 .angular/
 frontend/node_modules/
 frontend/dist/
-
+logs/

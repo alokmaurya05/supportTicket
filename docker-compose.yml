@@ -1,0 +1,88 @@
+services:
+  support-ticket-app:
+    build: .
+    container_name: support-ticket-app
+    ports:
+      - "8080:8080"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - DB_URL=jdbc:mysql://host.docker.internal:3306/support_ticket?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=CET
+      - DB_USERNAME=root
+      - DB_PASSWORD=admin
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: support-ticket-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro #Read-only config mount (:ro): Mounting the prometheus.yml file from the host to the container as read-only.
+      - support-ticket-prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--enable-feature=exemplar-storage' # Added: Enables storing Trace IDs on metrics
+    restart: unless-stopped
+
+  loki:
+    image: grafana/loki:3.1.0
+    container_name: support-ticket-loki
+    ports:
+      - "3100:3100"
+    command: -config.file=/etc/loki/local-config.yaml
+    volumes:
+      - support-ticket-loki_data:/loki # Persists logs across container restarts
+    restart: unless-stopped
+
+  promtail:
+    image: grafana/promtail:3.1.0
+    container_name: support-ticket-promtail
+    volumes:
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./monitoring/promtail-config.yaml:/etc/promtail/config.yml:ro # Stored in your existing ./monitoring/ folder
+    command: -config.file=/etc/promtail/config.yml
+    depends_on:
+      - loki
+    restart: unless-stopped
+
+  tempo:
+    image: grafana/tempo:latest
+    container_name: support-ticket-tempo
+    command: [ "-config.file=/etc/tempo.yaml" ]
+    volumes:
+      - ./monitoring/tempo.yaml:/etc/tempo.yaml:ro
+      - support-ticket-tempo_data:/var/tempo
+    ports:
+      - "3200:3200" # Tempo HTTP API
+      - "4318:4318" # OTLP HTTP receiver
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest #Spins up the Grafana dashboard UI on http://localhost:3000
+    container_name: support-ticket-grafana
+    restart: unless-stopped
+
+    ports:
+      - "3000:3000"
+
+    volumes:
+      - support-ticket-grafana_data:/var/lib/grafana #Persists your Grafana dashboards, users, and data source configurations across container restarts.
+
+    depends_on:
+      - prometheus #Ensures Docker starts the prometheus container before starting grafana
+      - loki # Ensures Docker starts the Loki container before starting Grafana
+
+volumes:
+  support-ticket-prometheus_data:
+  support-ticket-grafana_data:
+  support-ticket-loki_data:
+  support-ticket-tempo_data:

@@ -1,0 +1,10 @@
+
+global:
+  scrape_interval: 10s
+
+scrape_configs:
+  - job_name: "support-ticket-app"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["support-ticket-app:8080"]
+      #- targets: ["host.docker.internal:8080"] #Prometheus is inside Docker uses host.docker.internal instead of localhost for your app's target

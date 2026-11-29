@@ -26,14 +26,21 @@ app:
     expiration-ms: ${JWT_EXPIRATION_MS:3600000}
 
 management:
+  info:
+    environment:
+      enabled: true
+    metrics:
+      enabled: true
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,metrics,prometheus
   endpoint:
     health:
       show-details: when_authorized
 
 logging:
+  file:
+    name: logs/support-ticket-app.log
   level:
     com.example.supportticket: INFO

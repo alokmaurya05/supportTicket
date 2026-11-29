@@ -23,8 +23,8 @@ resource "aws_instance" "support_ticket_instance" {
 
   # File provisioner to copy a file from local to the remote EC2 instance
   provisioner "file" {
-    source      = "C:\\Users\\Alok\\workspaceIntelliJ\\supportTicket\\target\\support-ticket-0.0.1-SNAPSHOT.jar"  # Replace with the path to your local file
-    destination = "/home/ec2-user/support-ticket-0.0.1-SNAPSHOT.jar"  # Replace with the path on the remote instance
+    source      = "C:\\Users\\Alok\\workspaceIntelliJ\\supportTicket\\target\\support-ticket.jar"  # Replace with the path to your local file
+    destination = "/home/ec2-user/support-ticket.jar"  # Replace with the path on the remote instance
   }
 
   provisioner "remote-exec" {
@@ -34,7 +34,7 @@ resource "aws_instance" "support_ticket_instance" {
       # Install Amazon Corretto 17 
       "sudo yum install -y java-17-amazon-corretto-devel",  # Install Amazon Corretto 17 (Java 17)
       "sudo java --version",  # check if Java is installed
-      "nohup sudo java -jar /home/ec2-user/support-ticket-0.0.1-SNAPSHOT.jar > /home/ec2-user/app.log 2>&1 &", # Run the JAR file in the background and log output app.log inside the /home/ec2-user
+      "nohup sudo java -jar /home/ec2-user/support-ticket.jar > /home/ec2-user/app.log 2>&1 &", # Run the JAR file in the background and log output app.log inside the /home/ec2-user
       "sleep 10", # wait for a few seconds to ensure the JAR file has started
       "echo 'JAR file executed successfully'"
     ]
