@@ -72,7 +72,7 @@ jobs:
 
           - name: Build, tag, and push image to Amazon ECR
             env:
-              ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+             ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
             uses: docker/build-push-action@v6
             with:
               context: .
@@ -86,11 +86,11 @@ jobs:
                 --service ${{ env.ECS_SERVICE }} \
                 --force-new-deployment
 
-                - name: Wait for ECS deployment to stabilize
-                    run: |
-                      aws ecs wait services-stable \
-                      --cluster ${{ env.ECS_CLUSTER }} \
-                      --services ${{ env.ECS_SERVICE }}  
+          - name: Wait for ECS deployment to stabilize
+            run: |
+                aws ecs wait services-stable \
+                --cluster ${{ env.ECS_CLUSTER }} \
+                --services ${{ env.ECS_SERVICE }}  
 
 
     # This code is commented out because it pushes to Docker Hub instead of ECR. You can uncomment and use it if you want to push to Docker Hub instead of ECR.
