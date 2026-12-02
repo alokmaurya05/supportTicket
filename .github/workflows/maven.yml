@@ -1,6 +1,6 @@
 # This is a basic workflow to help you get started with Actions
 
-name: CI Java app support-ticket with Docker
+name: CI/CD Java app support-ticket with Docker
 
 # Controls when the workflow will run
 on:
@@ -15,6 +15,8 @@ on:
 env:
   AWS_REGION: eu-central-1          # Update if your ECR repo is in another region
   ECR_REPOSITORY: support-ticket    # Must match your ECR repository name
+  ECS_CLUSTER: support-ticket-cluster # Must match your cluster name
+  ECS_SERVICE: support-ticket-Ec2-td-service-cge2dh49 # Must match your service name
 # A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
   # This workflow contains a single job called "build"
@@ -76,6 +78,19 @@ jobs:
               context: .
               push: true
               tags: ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
+
+          - name: Deploy to Amazon ECS
+            run: |
+                aws ecs update-service \
+                --cluster ${{ env.ECS_CLUSTER }} \
+                --service ${{ env.ECS_SERVICE }} \
+                --force-new-deployment
+
+                - name: Wait for ECS deployment to stabilize
+                    run: |
+                      aws ecs wait services-stable \
+                      --cluster ${{ env.ECS_CLUSTER }} \
+                      --services ${{ env.ECS_SERVICE }}  
 
 
     # This code is commented out because it pushes to Docker Hub instead of ECR. You can uncomment and use it if you want to push to Docker Hub instead of ECR.
