@@ -38,7 +38,7 @@ jobs:
         run: mvn clean install
         # 1. Must upload the JAR from Job 1
       - name: Upload JAR artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: app-jar
           path: target/support-ticket.jar
@@ -48,10 +48,10 @@ jobs:
         if: github.event_name != 'pull_request'
         runs-on: ubuntu-latest
         steps:
-          - uses: actions/checkout@v4
+          - uses: actions/checkout@v6
 
           - name: Download JAR artifact
-            uses: actions/download-artifact@v4
+            uses: actions/download-artifact@v6
             with:
               name: app-jar
               path: target
@@ -78,19 +78,19 @@ jobs:
               context: .
               push: true
               tags: ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
-#
-#          - name: Deploy to Amazon ECS
-#            run: |
-#                aws ecs update-service \
-#                --cluster ${{ env.ECS_CLUSTER }} \
-#                --service ${{ env.ECS_SERVICE }} \
-#                --force-new-deployment
-#
-#          - name: Wait for ECS deployment to stabilize
-#            run: |
-#                aws ecs wait services-stable \
-#                --cluster ${{ env.ECS_CLUSTER }} \
-#                --services ${{ env.ECS_SERVICE }}
+
+          - name: Deploy to Amazon ECS
+            run: |
+                aws ecs update-service \
+                --cluster ${{ env.ECS_CLUSTER }} \
+                --service ${{ env.ECS_SERVICE }} \
+                --force-new-deployment
+
+          - name: Wait for ECS deployment to stabilize
+            run: |
+                aws ecs wait services-stable \
+                --cluster ${{ env.ECS_CLUSTER }} \
+                --services ${{ env.ECS_SERVICE }}
 
 
     # This code is commented out because it pushes to Docker Hub instead of ECR. You can uncomment and use it if you want to push to Docker Hub instead of ECR.
